@@ -1,5 +1,7 @@
 package com.api_salud.api_salud.service;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.api_salud.api_salud.request.AtencionMedicaConfirmarFirmaRequest;
 import com.api_salud.api_salud.request.AtencionMedicaRequest;
 import com.api_salud.api_salud.request.DocumentoPresignedUrlRequest;
@@ -9,6 +11,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 public interface AtencionMedicaService {
 
+    
+	
     /**
      * Orquesta el flujo de registro o actualización de una atención médica completa.
      * Convierte el árbol del Request a formato JSONB y delega la lógica transaccional 

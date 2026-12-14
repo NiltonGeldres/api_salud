@@ -25,7 +25,81 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
         this.templateEngine = templateEngine;
         this.restTemplate = new RestTemplate();
     }
+    
+    
+    // 20261214  Firmar con imagen verificar firma es correcta 
+    private String normalizarFirmaDataUri(String firmaBase64, String mimeType) {
+        if (firmaBase64 == null || firmaBase64.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            String limpio = firmaBase64.trim();
+            if (limpio.startsWith("data:")) {
+                int commaIdx = limpio.indexOf(',');
+                if (commaIdx < 0) {
+                    return null;
+                }
+                limpio = limpio.substring(commaIdx + 1);
+            }
+            limpio = limpio.replaceAll("\\s+", "");
 
+            byte[] imageBytes = Base64.getDecoder().decode(limpio);
+            if (imageBytes.length == 0) {
+                return null;
+            }
+
+            // Valida que OpenPDF/iText pueda leer la imagen en memoria
+            Image img = Image.getInstance(imageBytes);
+            if (img == null || img.getWidth() <= 0 || img.getHeight() <= 0) {
+                return null;
+            }
+
+            String mime = (mimeType != null && mimeType.trim().startsWith("image/"))
+                    ? mimeType.trim()
+                    : "image/png";
+
+            return "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
+        } catch (Exception e) {
+            System.err.println("Rúbrica inválida o no decodificable, aplicando fallback FIRMADO DIGITALMENTE: " + e.getMessage());
+            return null;
+        }
+    }
+    // 20261214  Firmar con imagen verificar firma es correcta 
+   
+    // 20261214  Firmar con imagen Descargar base64   
+    private byte[] obtenerBytesFirmaValida(String firmaBase64) {
+        if (firmaBase64 == null || firmaBase64.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            String limpio = firmaBase64.trim();
+            if (limpio.startsWith("data:")) {
+                int commaIdx = limpio.indexOf(',');
+                if (commaIdx < 0) {
+                    return null;
+                }
+                limpio = limpio.substring(commaIdx + 1);
+            }
+            limpio = limpio.replaceAll("\\s+", "");
+
+            byte[] bytes = Base64.getDecoder().decode(limpio);
+            if (bytes.length == 0) {
+                return null;
+            }
+
+            // Verifica con OpenPDF (misma librería de CustomITextUserAgent) que sea una imagen válida
+            Image img = Image.getInstance(bytes);
+            if (img == null || img.getWidth() <= 0 || img.getHeight() <= 0) {
+                return null;
+            }
+
+            return bytes;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+ // 20261214  Firmar con imagen Descargar base64   
+    
     /**
      * Descarga la imagen remota (Cloudflare R2) o procesa una cadena Data URI/Base64 existente.
      */

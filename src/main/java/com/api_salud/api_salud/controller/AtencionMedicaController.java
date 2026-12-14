@@ -157,22 +157,3 @@ public class AtencionMedicaController {
     
 }    
 
-
-/*    
-@GetMapping(value = "/detalle/{idAtencion}", produces = MediaType.APPLICATION_JSON_VALUE)
-public ResponseEntity<String> obtenerAtencionPorId(@PathVariable Long idAtencion) {
-    String jsonAtencion = atencionMedicaService.obtenerJsonAtencion(idAtencion);
-    return ResponseEntity.ok(jsonAtencion);
-}   
-*/   
-
-
-/*
-@PostMapping("/{idAtencion}/preparar-pdf")
-public ResponseEntity<AtencionMedicaResponse> firmarYGenerarPdf(
-        @PathVariable Long idAtencion) {
-    AtencionMedicaResponse response = atencionMedicaService.prepararPdf(idAtencion);
-    return ResponseEntity.ok(response);
-}
-*/
-

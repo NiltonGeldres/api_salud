@@ -19,17 +19,17 @@ public class AtencionMedicaPdfDTO {
 	// --- Cabecera ---
     private Integer idPaciente;
     private Integer idEntidad;
-    private String nombreEntidad;
-    private String nombreMedicoIngreso;
+    private String 	nombreEntidad;
+    private String 	nombreMedicoIngreso;
     private Integer idMedicoIngreso;
-    private String cmpMedico;
-    private String nombreServicio;
-    private String nombreEspecialidad;
-    private Long idAtencion;
-    private String estadoFirma;
-    private Long getIdMedicoIngreso;
-    private String logoTenantUrl; // "https://pub-0208fdf795d64ad8b75e03578f532fc5.r2.dev/0/logo_miclinica_pdf.png"
-    private String logoBase64;    //    
+    private String 	cmpMedico;
+    private String 	nombreServicio;
+    private String 	nombreEspecialidad;
+    private Long 	idAtencion;
+    private String 	estadoFirma;
+    private Long 	getIdMedicoIngreso;
+    private String 	logoTenantUrl; // "https://pub-0208fdf795d64ad8b75e03578f532fc5.r2.dev/0/logo_miclinica_pdf.png"
+    private String 	logoBase64;    //    
     
     // --- Datos de Paciente (Nuevo objeto response) ---
     private AtencionMedicaPacienteResponse paciente;
@@ -45,6 +45,12 @@ public class AtencionMedicaPdfDTO {
     private List<AtencionMedicaAltaResponse> alta;
     private String hashFirma;
     private String fechaFirma;    
+    
+    private Boolean usaFirmaImagen;
+    private Integer idFirmaImagen;
+    private Integer idEmpleadoMedico;
+
+    private String firmaBase64;    
     
     
 	public Integer getIdPaciente() {
@@ -192,8 +198,33 @@ public class AtencionMedicaPdfDTO {
 	public void setLogoBase64(String logoBase64) {
 		this.logoBase64 = logoBase64;
 	}
+	public Boolean getUsaFirmaImagen() {
+		return usaFirmaImagen;
+	}
+	public void setUsaFirmaImagen(Boolean usaFirmaImagen) {
+		this.usaFirmaImagen = usaFirmaImagen;
+	}
+	public Integer getIdFirmaImagen() {
+		return idFirmaImagen;
+	}
+	public void setIdFirmaImagen(Integer idFirmaImagen) {
+		this.idFirmaImagen = idFirmaImagen;
+	}
+	public Integer getIdEmpleadoMedico() {
+		return idEmpleadoMedico;
+	}
+	public void setIdEmpleadoMedico(Integer idEmpleadoMedico) {
+		this.idEmpleadoMedico = idEmpleadoMedico;
+	}
+	public String getFirmaBase64() {
+		return firmaBase64;
+	}
+	public void setFirmaBase64(String firmaBase64) {
+		this.firmaBase64 = firmaBase64;
+	}
     
-    
+   
+	
 	
     
 }

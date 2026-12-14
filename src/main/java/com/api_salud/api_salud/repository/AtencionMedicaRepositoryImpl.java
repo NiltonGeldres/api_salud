@@ -18,6 +18,7 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class AtencionMedicaRepositoryImpl implements AtencionMedicaRepository {
@@ -83,7 +84,29 @@ public class AtencionMedicaRepositoryImpl implements AtencionMedicaRepository {
                 .withFunctionName("fn_obtener_panel_historia_clinica");  
         
     }
+    
+    // Obtener la firma en imagen del medico
+    @Override    
+    public Optional<String> obtenerFirmaBase64Activa(Integer idFirmaImagen) {
+        if (idFirmaImagen == null || idFirmaImagen <= 0) {
+            return Optional.empty();
+        }
 
+        String sql = "SELECT firma_base64 "
+                + "FROM imagenes.firma_empleado "
+                + "WHERE id_firma_imagen = ? "
+                + "AND activo = TRUE";
+
+        try {
+            String base64 = jdbcTemplate.queryForObject(sql, String.class, idFirmaImagen);
+            return (base64 != null && !base64.isEmpty())
+                    ? Optional.of(base64.trim())
+                    : Optional.empty();
+        } catch (EmptyResultDataAccessException ex) {
+            return Optional.empty();
+        }
+    }
+    
     @Override
     public String obtenerPanelHistoriaClinicaJson(Integer idPaciente) {
         String sql = "SELECT igm_atenciones_medicas.fn_obtener_panel_historia_clinica(?)::text";

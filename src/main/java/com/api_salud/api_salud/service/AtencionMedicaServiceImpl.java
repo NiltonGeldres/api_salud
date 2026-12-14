@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AtencionMedicaServiceImpl implements AtencionMedicaService {
@@ -36,8 +37,11 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
     private final StorageConfig storageConfig;    
     private final SecurityUtils securityUtils; 
     private final CitaService citaService; // <--- INYECCIÓN
-    
-  //  @Value("${app.storage.ruta-pdfs}")
+    // 20261214 Caché simple en memoria con TTL (ej. 30 min) por idFirmaImagen
+    private final ConcurrentHashMap<Integer, CacheFirmaEntry> cacheFirmas = new ConcurrentHashMap<>();
+    private static final long TTL_FIRMA_MS = 30 * 60 * 1000L;
+
+    //  @Value("${app.storage.ruta-pdfs}")
   //  private String rutaBasePdfs;
 
     public AtencionMedicaServiceImpl(
@@ -59,7 +63,55 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
 		
 	}  
     
-
+	// 20261214 Caché simple en memoria con TTL (ej. 30 min) por idFirmaImagen
+	
+	private static final class CacheFirmaEntry {
+	    private final String firmaBase64;
+	    private final long expiraEnEpochMs;
+	
+	    private CacheFirmaEntry(String firmaBase64, long expiraEnEpochMs) {
+	        this.firmaBase64 = firmaBase64;
+	        this.expiraEnEpochMs = expiraEnEpochMs;
+	    }
+	
+	    public String getFirmaBase64() {
+	        return firmaBase64;
+	    }
+	
+	    public long getExpiraEnEpochMs() {
+	        return expiraEnEpochMs;
+	    }
+	}
+	
+	private String resolverFirmaBase64ConCache(AtencionMedicaPdfDTO pdfDto) {
+	    if (!Boolean.TRUE.equals(pdfDto.getUsaFirmaImagen()) || pdfDto.getIdFirmaImagen() == null) {
+	        return null;
+	    }
+	
+	    Integer idFirma = pdfDto.getIdFirmaImagen();
+	    long ahora = System.currentTimeMillis();
+	
+	    CacheFirmaEntry cached = cacheFirmas.get(idFirma);
+	    if (cached != null && cached.getExpiraEnEpochMs() > ahora) {
+	        return cached.getFirmaBase64();
+	    }
+	
+	    String firma = atencionMedicaRepository.obtenerFirmaBase64Activa(idFirma).orElse(null);
+	    if (firma != null) {
+	        cacheFirmas.put(idFirma, new CacheFirmaEntry(firma, ahora + TTL_FIRMA_MS));
+	    } else {
+	        cacheFirmas.remove(idFirma);
+	    }
+	    return firma;
+	}
+	
+	public void invalidarCacheFirma(Integer idFirmaImagen) {
+	    if (idFirmaImagen != null) {
+	        cacheFirmas.remove(idFirmaImagen);
+	    }
+	}
+  // ---------------------------------------------------------  
+    
     
     
     @Override
@@ -340,6 +392,27 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
     /**
      * Convierte el JSON enriquecido en el DTO de PDFs y prepara recursos como el logo en Base64.
      */
+
+    private AtencionMedicaPdfDTO mapearYPrepararPdfDto(String jsonEnriquecidoBD, String hashIntegridad) throws Exception {
+        AtencionMedicaPdfDTO pdfDto = objectMapper.readValue(jsonEnriquecidoBD, AtencionMedicaPdfDTO.class);
+        pdfDto.setHashFirma(hashIntegridad);
+        pdfDto.setEstadoFirma("PENDIENTE_FIRMA");
+
+        if (pdfDto.getLogoTenantUrl() != null && !pdfDto.getLogoTenantUrl().isEmpty()) {
+            String logoBase64 = storageService.obtenerLogoComoBase64(pdfDto.getLogoTenantUrl());
+            pdfDto.setLogoTenantUrl(logoBase64);
+        }
+
+        // Solo consulta Neon si la data confirma usaFirmaImagen = true y hay idFirmaImagen
+        if (Boolean.TRUE.equals(pdfDto.getUsaFirmaImagen()) && pdfDto.getIdFirmaImagen() != null) {
+            atencionMedicaRepository.obtenerFirmaBase64Activa(pdfDto.getIdFirmaImagen())
+                    .ifPresent(pdfDto::setFirmaBase64);
+        }
+
+        return pdfDto;
+    }
+    
+/*    
     private AtencionMedicaPdfDTO mapearYPrepararPdfDto(String jsonEnriquecidoBD, String hashIntegridad) throws Exception {
         AtencionMedicaPdfDTO pdfDto = objectMapper.readValue(jsonEnriquecidoBD, AtencionMedicaPdfDTO.class);
         pdfDto.setHashFirma(hashIntegridad);
@@ -351,7 +424,9 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
         }
         return pdfDto;
     }
-
+*/
+    
+    
     /**
      * Genera de forma condicional los arreglos de bytes (PDFs) según la data clínica del DTO.
      */
@@ -663,44 +738,7 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
      * Construye las Presigned URLs de lectura y subida para cada documento y
      * oculta las rutas relativas (`null`) en el DTO de salida.
      */
-/*    private DocumentoAdjuntoDTO procesarDocumentoIndividual(
-            String tipoDoc, 
-            String rutaRelativaBD, 
-            boolean esFirmado, 
-            ObjectNode rootNode, 
-            String clavePlana) {
 
-        String urlLecturaBorrador = null;
-        String urlSubidaFirmado = null;
-        String urlLecturaFirmado = null;
-
-        if (esFirmado) {
-            // Si está firmado, la ruta persistida corresponde al PDF firmado
-            urlLecturaFirmado = storageService.generarPresignedUrl(rutaRelativaBD);
-            rootNode.put(clavePlana, urlLecturaFirmado);
-        } else {
-            // Si está pendiente de firma, calcular dinámicamente la ruta futura de subida del firmado
-            String rutaFirmadoFutura = rutaRelativaBD.replace("-borrador.pdf", "-firmado.pdf").replace("/borradores/", "/atenciones/");
-            
-            urlLecturaBorrador = storageService.generarPresignedUrl(rutaRelativaBD);
-            urlSubidaFirmado = storageService.generarPresignedUrlSubida(rutaFirmadoFutura);
-            
-            rootNode.put(clavePlana, urlLecturaBorrador);
-        }
-
-        // Retornar el DTO con rutas relativas en 'null' para no exponer la estructura interna de Cloudflare R2
-        DocumentoAdjuntoDTO dto = new DocumentoAdjuntoDTO(
-                tipoDoc, 
-                null, 
-                null, 
-                urlLecturaBorrador, 
-                urlSubidaFirmado
-        );
-        dto.setUrlLecturaFirmado(urlLecturaFirmado);
-
-        return dto;
-    }
-*/    
  // =======================================================================
  // 🎯 LISTAR ATENCIONES PENDIENTES DE FIRMA
  // =======================================================================

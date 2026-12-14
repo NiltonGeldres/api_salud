@@ -1,10 +1,12 @@
 package com.api_salud.api_salud.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.api_salud.api_salud.dto.DocumentoAdjuntoDTO;
 
 public interface AtencionMedicaRepository {
+    public Optional<String> obtenerFirmaBase64Activa(Integer idFirmaImagen) ;	
 	String obtenerPanelHistoriaClinicaJson(Integer idPaciente);	
     Long guardarAtencionMedicaCompleta(String jsonPayload);
    // void actualizarRutaPdf(Long idAtencion, String rutaPdf);
