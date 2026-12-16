@@ -63,8 +63,8 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
 		
 	}  
     
+// ---------------------------------------------------------  
 	// 20261214 Caché simple en memoria con TTL (ej. 30 min) por idFirmaImagen
-	
 	private static final class CacheFirmaEntry {
 	    private final String firmaBase64;
 	    private final long expiraEnEpochMs;
@@ -82,7 +82,7 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
 	        return expiraEnEpochMs;
 	    }
 	}
-	
+	// 20261214 Caché simple en memoria con TTL (ej. 30 min) por idFirmaImagen
 	private String resolverFirmaBase64ConCache(AtencionMedicaPdfDTO pdfDto) {
 	    if (!Boolean.TRUE.equals(pdfDto.getUsaFirmaImagen()) || pdfDto.getIdFirmaImagen() == null) {
 	        return null;
@@ -104,13 +104,13 @@ public class AtencionMedicaServiceImpl implements AtencionMedicaService {
 	    }
 	    return firma;
 	}
-	
+	// 20261214 Caché simple en memoria con TTL (ej. 30 min) por idFirmaImagen
 	public void invalidarCacheFirma(Integer idFirmaImagen) {
 	    if (idFirmaImagen != null) {
 	        cacheFirmas.remove(idFirmaImagen);
 	    }
 	}
-  // ---------------------------------------------------------  
+// ---------------------------------------------------------  
     
     
     

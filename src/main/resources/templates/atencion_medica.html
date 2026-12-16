@@ -159,7 +159,45 @@
             padding: 5px 8px;
             color: #0f172a;
         }
+        
+			.firma-rubrica-box {
+			    text-align: center;
+			    width: 100%;
+			    margin-bottom: 4px;
+			}
+			
+			.firma-rubrica-img {
+			    max-width: 220px;
+			    max-height: 58px;
+			    width: auto;
+			    height: auto;
+			    display: inline-block;
+			    padding: 2px 4px;
+			}
 
+		
+		.firma-identidad {
+		    border-top: 1px solid #93c5fd;
+		    margin: 3px auto 0 auto;
+		    padding-top: 3px;
+		    max-width: 220px;
+		    line-height: 1.25;
+		}
+		
+		.firma-nombre {
+		    font-size: 9.5px;
+		    font-weight: 700;
+		    color: #0f172a;
+		    display: block;
+		}
+		
+		.firma-cmp {
+		    font-size: 8.5px;
+		    font-weight: 600;
+		    color: #1e40af;
+		    display: block;
+		}
+		
         .doc-cell { width: 60%; font-size: 10.5px; line-height: 1.35; vertical-align: middle; }
         .firma-cell { width: 40%; text-align: center; vertical-align: middle; }
         .status-box { padding: 6px; border-radius: 6px; text-align: center; }
@@ -338,6 +376,35 @@
                 <strong>CMP:</strong> <span th:text="${atencion.cmpMedico}"></span>
             </div>
 
+			
+			<div class="table-cell firma-cell">
+			    <div class="status-box status-firmado">
+			        <!-- Caso 1: Rúbrica válida -->
+			        <div th:if="${atencion.firmaDataUri != null and !#strings.isEmpty(atencion.firmaDataUri)}">
+			            <div class="firma-rubrica-box">
+			                <img th:src="${atencion.firmaDataUri}"
+			                     class="firma-rubrica-img"
+			                     alt="Rúbrica del médico" />
+			            </div>
+			        </div>
+			
+			        <!-- Caso 2: Fallback cuando no hay imagen o no es válida -->
+			        <div th:if="${atencion.firmaDataUri == null or #strings.isEmpty(atencion.firmaDataUri)}"
+			             style="padding: 6px 0;">
+			            <strong style="font-size: 9.5px; display: block;">FIRMADO DIGITALMENTE</strong>
+			        </div>
+			
+			        <!-- Nombre y CMP siempre debajo de la firma/fallback -->
+			        <div class="firma-identidad">
+			            <span class="firma-nombre" th:text="${atencion.nombreMedicoIngreso}">Médico Tratante</span>
+			            <span class="firma-cmp" th:text="${'CMP: ' + atencion.cmpMedico}">CMP</span>
+			            <span th:if="${atencion.fechaFirma != null}"
+			                  style="font-size: 7.5px; color: #475569; display: block; margin-top: 1px;"
+			                  th:text="${'Fecha: ' + atencion.fechaFirma}"></span>
+			        </div>
+			    </div>
+			</div>
+ <!--
             <div class="table-cell firma-cell">
                 <div class="status-box status-firmado">
                     <strong style="font-size: 9px; display: block;">FIRMADO DIGITALMENTE</strong>
@@ -349,8 +416,11 @@
                           th:text="${'HASH: ' + atencion.hashFirma}"></span>
                 </div>
             </div>
+-->            
         </div>
     </div>
+
+
 
     <!-- FOOTER Y CÓDIGO QR -->
     <div class="table-row">

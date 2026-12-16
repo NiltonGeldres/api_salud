@@ -161,7 +161,7 @@ public class AtencionMedicaRepositoryImpl implements AtencionMedicaRepository {
 
     @Override
     public void actualizarAtencionMedicaBorrador(Long idAtencion, String jsonPayload) {
-        System.out.println("JSON ACTUALIZAR BORRADOR [ID=" + idAtencion + "]: " + jsonPayload);
+       // System.out.println("JSON ACTUALIZAR BORRADOR [ID=" + idAtencion + "]: " + jsonPayload);
         MapSqlParameterSource parameterSource = new MapSqlParameterSource();
         parameterSource.addValue("p_id_atencion", idAtencion, Types.BIGINT);
         parameterSource.addValue("p_payload", jsonPayload, Types.OTHER);

@@ -46,11 +46,13 @@ public class AtencionMedicaPdfDTO {
     private String hashFirma;
     private String fechaFirma;    
     
+    //20261216 Firma con imagen  
     private Boolean usaFirmaImagen;
     private Integer idFirmaImagen;
     private Integer idEmpleadoMedico;
-
     private String firmaBase64;    
+    private String firmaMimeType;
+    private String firmaDataUri;    
     
     
 	public Integer getIdPaciente() {
@@ -221,6 +223,18 @@ public class AtencionMedicaPdfDTO {
 	}
 	public void setFirmaBase64(String firmaBase64) {
 		this.firmaBase64 = firmaBase64;
+	}
+	public String getFirmaMimeType() {
+		return firmaMimeType;
+	}
+	public void setFirmaMimeType(String firmaMimeType) {
+		this.firmaMimeType = firmaMimeType;
+	}
+	public String getFirmaDataUri() {
+		return firmaDataUri;
+	}
+	public void setFirmaDataUri(String firmaDataUri) {
+		this.firmaDataUri = firmaDataUri;
 	}
     
    

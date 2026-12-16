@@ -33,15 +33,20 @@
         table.data-table th { background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; font-weight: 700; color: #334155; }
         table.data-table td { border: 1px solid #e2e8f0; padding: 5px 8px; color: #0f172a; }
 
-        .doc-cell { width: 60%; font-size: 10.5px; line-height: 1.35; vertical-align: middle; }
-        .firma-cell { width: 40%; text-align: center; vertical-align: middle; }
-        .status-box { padding: 6px; border-radius: 6px; text-align: center; }
+        .doc-cell { width: 52%; font-size: 10.5px; line-height: 1.35; vertical-align: middle; padding-right: 10px; }
+        .firma-cell { width: 48%; text-align: center; vertical-align: middle; }
+        .status-box { padding: 6px 8px; border-radius: 6px; text-align: center; }
         .status-firmado { border: 1px solid #2563eb; background-color: #eff6ff; color: #1e40af; }
 
-        .digemid-cell { width: 80%; font-size: 9.5px; line-height: 1.3; padding-right: 12px; }
-        .qr-cell { width: 20%; background-color: #1e40af; color: #ffffff; border-radius: 8px; padding: 6px; text-align: center; vertical-align: middle; }
-        .qr-header { font-size: 8.5px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
-        .qr-footer { font-size: 8px; font-weight: 600; margin-top: 2px; }
+        .firma-rubrica-box { text-align: center; width: 100%; margin-bottom: 4px; }
+        .firma-rubrica-img { max-width: 220px; max-height: 58px; width: auto; height: auto; display: inline-block; padding: 2px 4px; }
+
+        .firma-identidad { border-top: 1px solid #93c5fd; width: 88%; margin: 3px auto 0 auto; padding-top: 3px; line-height: 1.25; }
+        .firma-nombre { font-size: 9.5px; font-weight: 700; color: #0f172a; display: block; }
+        .firma-cmp { font-size: 8.5px; font-weight: 600; color: #1e40af; display: block; }
+        .firma-fecha { font-size: 7.5px; color: #475569; display: block; margin-top: 1px; }
+
+        .footer-info-box { width: 100%; font-size: 9.5px; line-height: 1.35; }
     </style>
 </head>
 <body>
@@ -50,24 +55,24 @@
     <table class="header-table">
         <tr>
             <td class="header-left">
-                <img th:if="${atencion.logoTenantUrl != null and !#strings.isEmpty(atencion.logoTenantUrl)}" 
-                     th:src="${#strings.startsWith(atencion.logoTenantUrl, 'data:') ? atencion.logoTenantUrl : 'data:image/png;base64,' + atencion.logoTenantUrl}" 
-                     class="logo-img" 
+                <img th:if="${atencion.logoTenantUrl != null and !#strings.isEmpty(atencion.logoTenantUrl)}"
+                     th:src="${#strings.startsWith(atencion.logoTenantUrl, 'data:') ? atencion.logoTenantUrl : 'data:image/png;base64,' + atencion.logoTenantUrl}"
+                     class="logo-img"
                      alt="Logo Entidad" />
-                <div class="entity-name" th:text="${atencion.nombreEntidad != null ? atencion.nombreEntidad : 'Atención Médica'}">CLINICA REGALADO SAC</div>
+                <div class="entity-name" th:text="${atencion.nombreEntidad != null ? atencion.nombreEntidad : 'CLINICA REGALADO SAC'}">CLINICA REGALADO SAC</div>
             </td>
 
             <td class="header-center">
-                <div class="info-card" style="margin-bottom: 0;" >
-                    <strong>N° Atencion:</strong> 
+                <div class="info-card" style="margin-bottom: 0;">
+                    <strong>N° Atencion:</strong>
                     <span style="float: right;" th:text="${atencion.idAtencion}"></span>
                 </div>
                 <div class="info-card" style="margin-bottom: 0;">
-                    <strong>Fecha:</strong> 
+                    <strong>Fecha:</strong>
                     <span style="float: right;" th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}"></span>
                 </div>
                 <div class="info-card" style="margin-bottom: 0;" th:if="${atencion.paciente != null}">
-                    <strong>N° Historia:</strong> 
+                    <strong>N° Historia:</strong>
                     <span style="float: right;" th:text="${atencion.paciente.hc}"></span>
                 </div>
             </td>
@@ -87,7 +92,7 @@
             <strong>Paciente:</strong> <span th:text="${atencion.paciente.name}"></span>
         </div>
         <div>
-            <strong>Especialidad:</strong> <span th:text="${atencion.nombreEspecialidad}"></span> | 
+            <strong>Especialidad:</strong> <span th:text="${atencion.nombreEspecialidad}"></span> |
             <strong>Servicio:</strong> <span th:text="${atencion.nombreServicio}"></span>
         </div>
     </div>
@@ -117,32 +122,41 @@
         <div class="table-row" style="margin-bottom: 0;">
             <div class="table-cell doc-cell">
                 <strong>Médico Solicitante:</strong><br />
-                <span th:text="${atencion.nombreMedicoIngreso}"></span><br />
-                <strong>CMP:</strong> <span th:text="${atencion.cmpMedico}"></span>
+                <span>Profesional responsable de la solicitud de exámenes auxiliares.</span><br />
+                <span th:if="${atencion.nombreEspecialidad != null}"><strong>Especialidad:</strong> <span th:text="${atencion.nombreEspecialidad}"></span></span>
             </div>
 
             <div class="table-cell firma-cell">
                 <div class="status-box status-firmado">
-                    <strong style="font-size: 9px; display: block;">FIRMADO DIGITALMENTE</strong>
-                    <span style="font-size: 8px; display: block;" th:text="${'Fecha: ' + (atencion.fechaFirma != null ? atencion.fechaFirma : #dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm'))}"></span>
-                    <span style="font-size: 6.5px; font-family: monospace; word-break: break-all; display: block; margin-top: 2px;" th:text="${'HASH: ' + (atencion.hashFirma != null ? atencion.hashFirma : 'PENDIENTE DE ESTAMPADO')}"></span>
+                    <!-- Caso 1: Rúbrica válida -->
+                    <div class="firma-rubrica-box"
+                         th:if="${atencion.firmaDataUri != null and !#strings.isEmpty(atencion.firmaDataUri)}">
+                        <img th:src="${atencion.firmaDataUri}"
+                             class="firma-rubrica-img"
+                             alt="Rúbrica del médico" />
+                    </div>
+
+                    <!-- Caso 2: Fallback cuando no hay imagen o no es válida -->
+                    <div th:if="${atencion.firmaDataUri == null or #strings.isEmpty(atencion.firmaDataUri)}"
+                         style="padding: 6px 0;">
+                        <strong style="font-size: 9.5px; display: block;">FIRMADO DIGITALMENTE</strong>
+                    </div>
+
+                    <!-- Nombre y CMP debajo de la rúbrica o fallback -->
+                    <div class="firma-identidad">
+                        <span class="firma-nombre" th:text="${atencion.nombreMedicoIngreso}">Médico Solicitante</span>
+                        <span class="firma-cmp" th:text="${'CMP: ' + atencion.cmpMedico}">CMP</span>
+                        <span class="firma-fecha"
+                              th:text="${'Fecha: ' + (atencion.fechaFirma != null ? atencion.fechaFirma : #dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm'))}"></span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="table-row">
-        <div class="table-cell card-box digemid-cell">
-            <strong>Orden Médica Electrónica</strong><br />
-            Documento de ayuda diagnóstica. ID Atención: <span th:text="${atencion.idAtencion}"></span>
-        </div>
-
-        <div class="table-cell qr-cell">
-            <div class="qr-header">VALIDAR ORDEN</div>
-            <img th:src="@{'https://api.qrserver.com/v1/create-qr-code/?size=120x120&amp;data=' + ${atencion.idAtencion}}" 
-                 width="50" height="50" style="background: #ffffff; padding: 2px; border-radius: 4px;" alt="QR" />
-            <div class="qr-footer">Escanear QR</div>
-        </div>
+    <div class="card-box footer-info-box" style="margin-bottom: 0;">
+        <strong>Orden Médica Electrónica</strong><br />
+        Documento de ayuda diagnóstica. ID Atención: <span th:text="${atencion.idAtencion}"></span>
     </div>
 
 </body>

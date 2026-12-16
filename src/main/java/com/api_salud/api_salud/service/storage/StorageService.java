@@ -37,7 +37,7 @@ public class StorageService {
     
     @Cacheable(value = "logosBase64", key = "#rutaRelativa")
     public String obtenerLogoComoBase64(String rutaRelativa) {
-    	System.out.println("metoso obtenerLogoComoBase64 argumaneto rutaRelativa= " +rutaRelativa);
+    	//System.out.println("metoso obtenerLogoComoBase64 argumaneto rutaRelativa= " +rutaRelativa);
         if (rutaRelativa == null || rutaRelativa.trim().isEmpty()) {
             return "";
         }
@@ -59,7 +59,7 @@ public class StorageService {
             String base64 = Base64.getEncoder().encodeToString(bytes);
 
             // Devuelve el Data URI listo para Thymeleaf / Flying Saucer
-        	System.out.println("RETURN metoso obtenerLogoComoBase64 argumaneto rutaRelativa= " +"data:image/png;base64," + base64);
+        	//System.out.println("RETURN metoso obtenerLogoComoBase64 argumaneto rutaRelativa= " +"data:image/png;base64," + base64);
             return "data:image/png;base64," + base64;
 
         } catch (Exception e) {

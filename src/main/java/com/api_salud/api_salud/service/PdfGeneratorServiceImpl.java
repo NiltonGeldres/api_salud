@@ -107,7 +107,7 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
         if (logoUrl == null || logoUrl.trim().isEmpty()) {
             return null;
         }
-        System.out.println("LOGO URL  "+logoUrl);
+      //  System.out.println("LOGO URL  "+logoUrl);
         String urlLimpia = logoUrl.trim();
 
         // 1. Si ya es una Data URI o Base64 puro, extraer solo la parte Base64 sin hacer peticiones de red
@@ -140,21 +140,35 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
     private byte[] generarPdfDesdePlantilla(String templateName, AtencionMedicaPdfDTO atencionDto) {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Context context = new Context();
-
+            
             // 1. Asegurar que el logo esté en Base64 para Flying Saucer
             if ((atencionDto.getLogoBase64() == null || atencionDto.getLogoBase64().isEmpty()) 
                     && atencionDto.getLogoTenantUrl() != null) {
                 String base64Logo = descargarLogoABase64(atencionDto.getLogoTenantUrl());
                 atencionDto.setLogoBase64(base64Logo);
             }
-
-            // 2. Inyectar DTO completo al contexto de Thymeleaf bajo el nombre "atencion"
+            	
+         // 2. 2021216 Validar rúbrica y armar Data URI solo si usaFirmaImagen == true
+            String firmaDataUri = null;
+            if (Boolean.TRUE.equals(atencionDto.getUsaFirmaImagen())) {
+                byte[] bytesFirma = obtenerBytesFirmaValida(atencionDto.getFirmaBase64());
+                if (bytesFirma != null) {
+                    String mime = (atencionDto.getFirmaMimeType() != null
+                            && atencionDto.getFirmaMimeType().trim().startsWith("image/"))
+                            ? atencionDto.getFirmaMimeType().trim()
+                            : "image/png";
+                    firmaDataUri = "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(bytesFirma);
+                }
+            }
+            atencionDto.setFirmaDataUri(firmaDataUri);
+           
+            // 3. Inyectar DTO completo al contexto de Thymeleaf bajo el nombre "atencion"
             context.setVariable("atencion", atencionDto);
 
-            // 3. Renderizar la plantilla HTML
+            // 4. Renderizar la plantilla HTML
             String htmlContent = templateEngine.process(templateName, context);
-
-            // 4. Generar el PDF mediante FlyingSaucer / iText con Custom UserAgent para Data URI
+            
+            // 5. Generar el PDF mediante FlyingSaucer / iText con Custom UserAgent para Data URI
             ITextRenderer renderer = new ITextRenderer();
 
             ITextUserAgent customUserAgent = new CustomITextUserAgent(renderer.getOutputDevice());
