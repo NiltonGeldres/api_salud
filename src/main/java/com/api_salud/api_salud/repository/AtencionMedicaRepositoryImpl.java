@@ -55,10 +55,6 @@ public class AtencionMedicaRepositoryImpl implements AtencionMedicaRepository {
                 .withSchemaName("igm_atenciones_medicas") 
                 .withFunctionName("fn_guardar_atencion_medica_completa");
                 
-        // 1. SimpleJdbcCall para guardar atención completa
-//        this.jdbcCallGuardar = new SimpleJdbcCall(dataSource)
-//                .withSchemaName("igm_atenciones_medicas") 
-//                .withFunctionName("fn_guardar_atencion_medica_completa");
 
         // 2. SimpleJdbcCall para firmar atención (invoca fn_firmar_atencion)
         this.jdbcCallFirmar = new SimpleJdbcCall(dataSource)
