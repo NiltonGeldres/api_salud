@@ -38,6 +38,28 @@ public class CitaSeparadaDaoImpl  implements CitaSeparadaDao{
     @Override
     public CitaSeparadaEntityResponse crearCitaSeparada(CitaSeparadaRequest request, int idUsuario) {
 
+      System.out.println(  
+		      request.getIdEntidad()
+		      +"-- "+ request.getFecha()
+		      +"-- "+ request.getHoraInicio()
+		      +"-- "+ request.getHoraFin()
+		      +"-- "+ request.getIdPaciente() 
+			  +"-- "+ request.getIdMedico()
+			  +"-- "+ request.getIdEspecialidad()
+			  +"-- "+ request.getIdServicio()
+			  +"-- "+ request.getIdProgramacion()
+			  +"-- "+ request.getIdProducto()
+			  +"-- "+ request.getFechaSolicitud()
+			  +"-- "+ request.getHoraSolicitud()
+			  +"-- "+ request.getTipoUsuario()
+			  +"-- "+ request.getFechaSeparacion()
+			  +"-- "+ request.getPrecioUnitario()
+			  +"-- "+ idUsuario
+			  +"-- "+ request.getIdUsuarioPaciente()
+	  );
+		      
+      
+    	
     	// Se agregan casts explícitos a cada parámetro y ::text al final para el jsonb
     	
         String sql = "SELECT igm_citas.f_citas_separadas_crear_y_leer_json(" +
@@ -94,9 +116,6 @@ public class CitaSeparadaDaoImpl  implements CitaSeparadaDao{
         }
     }    
     
-
-	
-	
 	@Override
 	public CitaSeparadaResponse leerCitaSeparadaXIdpaciente(
 			int  idUsuario

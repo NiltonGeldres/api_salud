@@ -228,152 +228,204 @@ public class CitaDaoImpl implements CitaDao{
 	    response.setTotalRecord(String.valueOf(lista.size()));
 	    return response;
 	}
-	
-	
-/*	
+
 	@Override
-	public CitaResponse citasDisponiblesDia(int idMedico, String fecha, int idEspecialidad ) {
-		int tiempoPromedioAtencion = medicoDao.tiempoPromedioAtencion_leer(idMedico, idEspecialidad);
-		CitaResponse response = new CitaResponse();
-		ProgramacionMedicaResponse programacionMedica = null;  
-		//-------------------------------------------------------- 
-		//  OBTENER LA PROGRAMACION MEDICA SOLO PROCESA HORA DE INICIO Y FIN 
-		programacionMedica = programacionMedicaDao.programacionMedicoFecha(idMedico,fecha,idEspecialidad);
-		//-------------------------------------------------------- 
-		
-		// Recorrer programaciones del dia sin tomar la hora final de programacion/
-		List<CitaDisponibleResponse> cuposProgramadaDia = new ArrayList<>();
-		List<String> cuposProgramadasDiaTodas = new ArrayList<>();
-		for(ProgramacionMedicaEntity p : programacionMedica.getProgramacionMedica()) {
-			cuposProgramadasDiaTodas = crearCuposProgramadasDiaTodas(p.getFecha(),p.getHoraInicio(),p.getHoraFin(),tiempoPromedioAtencion);
-			for (String  element : cuposProgramadasDiaTodas) {
-				if (!element.equals( p.getHoraFin())) {   //no exeder cupos no tomar hora de fin de programacion
-					CitaDisponibleResponse e =new CitaDisponibleResponse();
-					e.setIdProgramacion(p.getIdProgramacionMedica());
-					e.setIdServicio(p.getIdServicio());
-					e.setNombreServicio(p.getNombreServicio());
-					e.setHoraInicio(element);
-					cuposProgramadaDia.add(e);
-				}
-			}			
-		}
-	  
-		
-		//Obtener Citas No disponibles o ya registradas 
-		List<String> citaRegistrada = new ArrayList<>();
-		citaRegistrada = cuposNoDisponibleDia(idMedico,fecha,idEspecialidad);
-		
-		//Obtener Citas Bloqueadas
-		List<String>  citaBloqueada = new ArrayList<>(); 
-		List<CitaBloqueadaEntity> citaBloqueadaRes =	citaBloqueadaDao.leerCitaBloqueada(idMedico,fecha);
-  	    for (CitaBloqueadaEntity r : citaBloqueadaRes) {  
-    			citaBloqueada.add(r.getHoraInicio()); 
-  	    };
-  
-	
-		List<CitaDisponibleResponse> sinRegistrar = new ArrayList<>();
-		List<CitaDisponibleResponse> sinBloquear = new ArrayList<>();
-  	    
-		//Quitando los que ya estan registrados 
-		if (!citaRegistrada.isEmpty() ) {
-			System.out.println("PARAMETROS !citaRegistrada.isEmpty() :  ");
-            for(CitaDisponibleResponse citaProgramada:  cuposProgramadaDia) {
-            	boolean isExists = citaRegistrada.contains(citaProgramada.getHoraInicio());
-            	
-            	if(!isExists) {
-                    sinRegistrar.add(citaProgramada);
-                    
-            	}
-		    }
-			 			 
-		}  else {
-            for(CitaDisponibleResponse citaProgramada:  cuposProgramadaDia) {
-                    sinRegistrar.add(citaProgramada);
-            }
-		} 
-		
-		//Quitando los que estan bloqueados 
-		 if (!citaBloqueada.isEmpty() ) {
-	            for (CitaDisponibleResponse citaSinRegistrar : sinRegistrar) {
-	            	boolean isExists1 = citaBloqueada.contains(citaSinRegistrar.getHoraInicio());
-	            	if(!isExists1) {
-	            		sinBloquear.add(citaSinRegistrar);	            		
-	            	}
-	            }
-		 } else {
-	            for (CitaDisponibleResponse citaSinRegistrar : sinRegistrar) {
-	                    sinBloquear.add(citaSinRegistrar);
-	            }
-		 }	
-		response.setCita(sinBloquear);
+	public int  leerXIdProgramacionMedica(int  idProgramacionMedica) {
+		int response = 0;
+		jdbcTemplate.setResultsMapCaseInsensitive(true);
+		simpleJdbcCallCita = new SimpleJdbcCall(jdbcTemplate)
+				    		.withProcedureName("igm_citas.citas_xidprogramacionmedica_leer")
+				            .withoutProcedureColumnMetaDataAccess()
+				            .declareParameters( 
+				            					 new SqlParameter("p_idprogramacion",   Types.INTEGER)
+				            					,new SqlOutParameter("o_idprogramacion",Types.INTEGER )				            					
+				            					);
+	    SqlParameterSource param = new MapSqlParameterSource().addValue("p_idprogramacion", idProgramacionMedica);
+   		Map<String, Object> out = simpleJdbcCallCita.execute(param);
+		response = (int ) out.get("o_idprogramacion") ;
 		return response;
 	}
+}
+
+
+/*	
+@Override
+public CitaResponse citasDisponiblesDia(int idMedico, String fecha, int idEspecialidad ) {
+	int tiempoPromedioAtencion = medicoDao.tiempoPromedioAtencion_leer(idMedico, idEspecialidad);
+	CitaResponse response = new CitaResponse();
+	ProgramacionMedicaResponse programacionMedica = null;  
+	//-------------------------------------------------------- 
+	//  OBTENER LA PROGRAMACION MEDICA SOLO PROCESA HORA DE INICIO Y FIN 
+	programacionMedica = programacionMedicaDao.programacionMedicoFecha(idMedico,fecha,idEspecialidad);
+	//-------------------------------------------------------- 
+	
+	// Recorrer programaciones del dia sin tomar la hora final de programacion/
+	List<CitaDisponibleResponse> cuposProgramadaDia = new ArrayList<>();
+	List<String> cuposProgramadasDiaTodas = new ArrayList<>();
+	for(ProgramacionMedicaEntity p : programacionMedica.getProgramacionMedica()) {
+		cuposProgramadasDiaTodas = crearCuposProgramadasDiaTodas(p.getFecha(),p.getHoraInicio(),p.getHoraFin(),tiempoPromedioAtencion);
+		for (String  element : cuposProgramadasDiaTodas) {
+			if (!element.equals( p.getHoraFin())) {   //no exeder cupos no tomar hora de fin de programacion
+				CitaDisponibleResponse e =new CitaDisponibleResponse();
+				e.setIdProgramacion(p.getIdProgramacionMedica());
+				e.setIdServicio(p.getIdServicio());
+				e.setNombreServicio(p.getNombreServicio());
+				e.setHoraInicio(element);
+				cuposProgramadaDia.add(e);
+			}
+		}			
+	}
+  
+	
+	//Obtener Citas No disponibles o ya registradas 
+	List<String> citaRegistrada = new ArrayList<>();
+	citaRegistrada = cuposNoDisponibleDia(idMedico,fecha,idEspecialidad);
+	
+	//Obtener Citas Bloqueadas
+	List<String>  citaBloqueada = new ArrayList<>(); 
+	List<CitaBloqueadaEntity> citaBloqueadaRes =	citaBloqueadaDao.leerCitaBloqueada(idMedico,fecha);
+	    for (CitaBloqueadaEntity r : citaBloqueadaRes) {  
+			citaBloqueada.add(r.getHoraInicio()); 
+	    };
+
+
+	List<CitaDisponibleResponse> sinRegistrar = new ArrayList<>();
+	List<CitaDisponibleResponse> sinBloquear = new ArrayList<>();
+	    
+	//Quitando los que ya estan registrados 
+	if (!citaRegistrada.isEmpty() ) {
+		System.out.println("PARAMETROS !citaRegistrada.isEmpty() :  ");
+        for(CitaDisponibleResponse citaProgramada:  cuposProgramadaDia) {
+        	boolean isExists = citaRegistrada.contains(citaProgramada.getHoraInicio());
+        	
+        	if(!isExists) {
+                sinRegistrar.add(citaProgramada);
+                
+        	}
+	    }
+		 			 
+	}  else {
+        for(CitaDisponibleResponse citaProgramada:  cuposProgramadaDia) {
+                sinRegistrar.add(citaProgramada);
+        }
+	} 
+	
+	//Quitando los que estan bloqueados 
+	 if (!citaBloqueada.isEmpty() ) {
+            for (CitaDisponibleResponse citaSinRegistrar : sinRegistrar) {
+            	boolean isExists1 = citaBloqueada.contains(citaSinRegistrar.getHoraInicio());
+            	if(!isExists1) {
+            		sinBloquear.add(citaSinRegistrar);	            		
+            	}
+            }
+	 } else {
+            for (CitaDisponibleResponse citaSinRegistrar : sinRegistrar) {
+                    sinBloquear.add(citaSinRegistrar);
+            }
+	 }	
+	response.setCita(sinBloquear);
+	return response;
+}
 */	
 
 /*1*/
 /*	
-	@Override
-	public List<String> crearCuposProgramadasDiaTodas(String fecha, String horaInicio, String horaFin, int tiempoPromedioAtencion) {
-	    // 1. Usar DateTimeFormatter (H:mm es más flexible que concatenar ceros manualmente)
-	    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
-	    List<String> cupos = new ArrayList<>();
+@Override
+public List<String> crearCuposProgramadasDiaTodas(String fecha, String horaInicio, String horaFin, int tiempoPromedioAtencion) {
+    // 1. Usar DateTimeFormatter (H:mm es más flexible que concatenar ceros manualmente)
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
+    List<String> cupos = new ArrayList<>();
 
-	    try {
-	        // 2. Usar LocalTime para manejar solo horas (la fecha no es necesaria para generar los slots)
-	        LocalTime inicio = LocalTime.parse(horaInicio);
-	        LocalTime fin = LocalTime.parse(horaFin);
+    try {
+        // 2. Usar LocalTime para manejar solo horas (la fecha no es necesaria para generar los slots)
+        LocalTime inicio = LocalTime.parse(horaInicio);
+        LocalTime fin = LocalTime.parse(horaFin);
 
-	        // 3. Validación de seguridad para evitar bucles infinitos
-	        if (tiempoPromedioAtencion <= 0) return cupos;
+        // 3. Validación de seguridad para evitar bucles infinitos
+        if (tiempoPromedioAtencion <= 0) return cupos;
 
-	        // 4. Lógica limpia: mientras la hora actual no supere el fin
-	        LocalTime actual = inicio;
-	        while (!actual.isAfter(fin)) {
-	            cupos.add(actual.format(formatter));
-	            
-	            // 5. Avanzar el tiempo
-	            actual = actual.plusMinutes(tiempoPromedioAtencion);
-	            
-	            // Evitar que el siguiente slot sea exactamente igual al fin si no quieres que se pase
-	            if (actual.isAfter(fin)) break;
-	        }
+        // 4. Lógica limpia: mientras la hora actual no supere el fin
+        LocalTime actual = inicio;
+        while (!actual.isAfter(fin)) {
+            cupos.add(actual.format(formatter));
+            
+            // 5. Avanzar el tiempo
+            actual = actual.plusMinutes(tiempoPromedioAtencion);
+            
+            // Evitar que el siguiente slot sea exactamente igual al fin si no quieres que se pase
+            if (actual.isAfter(fin)) break;
+        }
 
-	    } catch (Exception e) {
-	        // En lugar de e.printStackTrace(), usa un logger profesional
-	        //log.error("Error al generar cupos: " + e.getMessage());
-	    }
+    } catch (Exception e) {
+        // En lugar de e.printStackTrace(), usa un logger profesional
+        //log.error("Error al generar cupos: " + e.getMessage());
+    }
 
-	    return cupos;
-	}
+    return cupos;
+}
 */	
 /*2*/
 /*	
-	@Override
-	public List<String> cuposNoDisponibleDia(int idMedico, String fecha, int idEspecialidad) {
-		List<String> citaAsignada = new ArrayList<>();
-		CitaResponse citasAsignadas =	obtenerCitasAsignadasDia( idMedico, fecha , idEspecialidad );
-		for (CitaDisponibleResponse  element : citasAsignadas.getCita()) {
-			citaAsignada.add(element.getHoraInicio());
-		}
-		
-		CitaResponse citasSeparada =	obtenerCitaSeparada( idMedico, fecha , idEspecialidad );
-		for (CitaDisponibleResponse  element1 : citasSeparada.getCita()) {
-			citaAsignada.add(element1.getHoraInicio());
-		}
-		
-
-		
-		return citaAsignada;
+@Override
+public List<String> cuposNoDisponibleDia(int idMedico, String fecha, int idEspecialidad) {
+	List<String> citaAsignada = new ArrayList<>();
+	CitaResponse citasAsignadas =	obtenerCitasAsignadasDia( idMedico, fecha , idEspecialidad );
+	for (CitaDisponibleResponse  element : citasAsignadas.getCita()) {
+		citaAsignada.add(element.getHoraInicio());
 	}
+	
+	CitaResponse citasSeparada =	obtenerCitaSeparada( idMedico, fecha , idEspecialidad );
+	for (CitaDisponibleResponse  element1 : citasSeparada.getCita()) {
+		citaAsignada.add(element1.getHoraInicio());
+	}
+	
+
+	
+	return citaAsignada;
+}
 */	
 /*3*/
 /*	
-	public CitaResponse obtenerCitasAsignadasDia(int idMedico, String fecha, int idEspecialidad) {
+public CitaResponse obtenerCitasAsignadasDia(int idMedico, String fecha, int idEspecialidad) {
+	CitaResponse response = null;
+    List<CitaDisponibleResponse> res =new ArrayList<>();
+	jdbcTemplate.setResultsMapCaseInsensitive(true);
+    simpleJdbcCallCita = new SimpleJdbcCall(jdbcTemplate)
+			    		.withProcedureName("igm_citas.citas_medico_idmedico_fecha_idespecialidad_web_leer")
+			            .withoutProcedureColumnMetaDataAccess()
+			            .declareParameters( 
+			            					new SqlParameter("idMedico", Types.INTEGER)
+			            					,new SqlParameter("fecha", Types.VARCHAR)
+			            					,new SqlParameter("idEspecialidad", Types.INTEGER)
+			            					,new SqlOutParameter("cur", Types.OTHER )				            					
+			            					);
+    SqlParameterSource param = new MapSqlParameterSource()
+    		.addValue("idMedico", idMedico)	    
+			.addValue("fecha", fecha)    
+			.addValue("idEspecialidad", idEspecialidad);	    
+		Map<String, Object> out = simpleJdbcCallCita.execute(param);
+	    if (out == null) { response =null;
+    } else {
+        List<Object>  list = (List<Object>) out.get("cur") ;
+    	   for (Object row : list) {
+         	  CitaDisponibleResponse cita;
+    	   	  ObjectMapper objectMapper = new ObjectMapper() ;
+    		  cita = objectMapper.convertValue(row, CitaDisponibleResponse.class) ;
+    	      res.add(cita);
+    	   }
+    	   response = new CitaResponse();
+    	   response.setCita(res);
+ 	}		
+	return response;
+}
+
+// Lista todas las citas ya registradas  al cliente
+public CitaResponse obtenerCitaSeparada(int idMedico, String fecha, int idEspecialidad) {
 		CitaResponse response = null;
 	    List<CitaDisponibleResponse> res =new ArrayList<>();
 		jdbcTemplate.setResultsMapCaseInsensitive(true);
 	    simpleJdbcCallCita = new SimpleJdbcCall(jdbcTemplate)
-				    		.withProcedureName("igm_citas.citas_medico_idmedico_fecha_idespecialidad_web_leer")
+				    		.withProcedureName("igm_citas.citas_separadas_idmedico_fecha_idespecialidad_web_leer")
 				            .withoutProcedureColumnMetaDataAccess()
 				            .declareParameters( 
 				            					new SqlParameter("idMedico", Types.INTEGER)
@@ -400,62 +452,8 @@ public class CitaDaoImpl implements CitaDao{
      	}		
 		return response;
 	}
-
-	// Lista todas las citas ya registradas  al cliente
-	public CitaResponse obtenerCitaSeparada(int idMedico, String fecha, int idEspecialidad) {
-			CitaResponse response = null;
-		    List<CitaDisponibleResponse> res =new ArrayList<>();
-			jdbcTemplate.setResultsMapCaseInsensitive(true);
-		    simpleJdbcCallCita = new SimpleJdbcCall(jdbcTemplate)
-					    		.withProcedureName("igm_citas.citas_separadas_idmedico_fecha_idespecialidad_web_leer")
-					            .withoutProcedureColumnMetaDataAccess()
-					            .declareParameters( 
-					            					new SqlParameter("idMedico", Types.INTEGER)
-					            					,new SqlParameter("fecha", Types.VARCHAR)
-					            					,new SqlParameter("idEspecialidad", Types.INTEGER)
-					            					,new SqlOutParameter("cur", Types.OTHER )				            					
-					            					);
-		    SqlParameterSource param = new MapSqlParameterSource()
-		    		.addValue("idMedico", idMedico)	    
-					.addValue("fecha", fecha)    
-					.addValue("idEspecialidad", idEspecialidad);	    
-	   		Map<String, Object> out = simpleJdbcCallCita.execute(param);
-	 	    if (out == null) { response =null;
-	        } else {
-	            List<Object>  list = (List<Object>) out.get("cur") ;
-	        	   for (Object row : list) {
-	             	  CitaDisponibleResponse cita;
-	        	   	  ObjectMapper objectMapper = new ObjectMapper() ;
-	        		  cita = objectMapper.convertValue(row, CitaDisponibleResponse.class) ;
-	        	      res.add(cita);
-	        	   }
-	        	   response = new CitaResponse();
-	        	   response.setCita(res);
-	     	}		
-			return response;
-		}
 */			
-	
-	
+
+
 /* -----------------------------------------------------------------------------*/
-	@Override
-	public int  leerXIdProgramacionMedica(int  idProgramacionMedica) {
-		int response = 0;
-		jdbcTemplate.setResultsMapCaseInsensitive(true);
-		simpleJdbcCallCita = new SimpleJdbcCall(jdbcTemplate)
-				    		.withProcedureName("igm_citas.citas_xidprogramacionmedica_leer")
-				            .withoutProcedureColumnMetaDataAccess()
-				            .declareParameters( 
-				            					 new SqlParameter("p_idprogramacion",   Types.INTEGER)
-				            					,new SqlOutParameter("o_idprogramacion",Types.INTEGER )				            					
-				            					);
-	    SqlParameterSource param = new MapSqlParameterSource().addValue("p_idprogramacion", idProgramacionMedica);
-   		Map<String, Object> out = simpleJdbcCallCita.execute(param);
-		response = (int ) out.get("o_idprogramacion") ;
-		return response;
-	}
-}
-
-
-
 
